@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customers</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .topbar {
+            height: 75px;
+            background: #172033;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+        }
+
+        .back-button {
+            background: white;
+            color: #172033;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 35px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            font-size: 24px;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: #737d8d;
+            font-size: 14px;
+        }
+
+        .table-card {
+            background: white;
+            border: 1px solid #e2e6ed;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e5e8ee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-header h3 {
+            font-size: 18px;
+        }
+
+        .count {
+            background: #eef1f6;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #596579;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #f7f8fb;
+            padding: 14px 15px;
+            text-align: left;
+            font-size: 12px;
+            color: #626d7e;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-top: 1px solid #edf0f4;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: #fafbfc;
+        }
+
+        .passbook {
+            font-weight: bold;
+        }
+
+        .customer-name {
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-button {
+            display: inline-block;
+            text-decoration: none;
+            padding: 7px 11px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .view-button {
+            background: #e9eef7;
+            color: #172033;
+        }
+
+        .generate-button {
+            background: #172033;
+            color: white;
+        }
+
+        .print-button {
+            background: #e7f3ed;
+            color: #17633c;
+        }
+
+        .action-button:hover {
+            opacity: 0.85;
+        }
+
+        .empty {
+            padding: 60px 20px;
+            text-align: center;
+            color: #737d8d;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty h3 {
+            color: #172033;
+            margin-bottom: 7px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ================= TOPBAR ================= -->
+
+    <div class="topbar">
+
+        <h1>
+            Customers
+        </h1>
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="back-button"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+
+    <!-- ================= CONTENT ================= -->
+
+    <div class="container">
+
+
+        <div class="page-heading">
+
+            <h2>
+                Customer Records
+            </h2>
+
+            <p>
+                View, generate and print saved customer
+                passbooks.
+            </p>
+
+        </div>
+
+
+
+        <!-- ================= TABLE ================= -->
+
+        <div class="table-card">
+
+
+            <div class="table-header">
+
+                <h3>
+                    All Customers
+                </h3>
+
+                <div class="count">
+
+                    {{ customers|length }} Customers
+
+                </div>
+
+            </div>
+
+
+
+            {% if customers %}
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Passbook No.
+                                </th>
+
+                                <th>
+                                    Customer Name
+                                </th>
+
+                                <th>
+                                    Account No.
+                                </th>
+
+                                <th>
+                                    Customer ID
+                                </th>
+
+                                <th>
+                                    Aadhaar No.
+                                </th>
+
+                                <th>
+                                    Issue Date
+                                </th>
+
+                                <th>
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for customer in customers %}
+
+                                <tr>
+
+                                    <td class="passbook">
+                                        {{ customer[1] }}
+                                    </td>
+
+                                    <td class="customer-name">
+                                        {{ customer[2] }}
+                                    </td>
+
+                                    <td>
+                                        {{ customer[3] }}
+                                    </td>
+
+                                    <td>
+                                        {{ customer[4] }}
+                                    </td>
+
+                                    <td>
+                                        {{ customer[5] }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if customer[7] %}
+
+                                            {{ customer[7].strftime("%d-%m-%Y") }}
+
+                                        {% else %}
+
+                                            -
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="actions">
+
+
+                                            <!-- VIEW -->
+
+                                            <a
+                                                href="{{ url_for('view_customer', customer_id=customer[0]) }}"
+                                                class="action-button view-button"
+                                            >
+                                                View
+                                            </a>
+
+
+                                            <!-- GENERATE -->
+
+                                            <a
+                                                href="{{ url_for('generate_passbook', customer_id=customer[0]) }}"
+                                                class="action-button generate-button"
+                                            >
+                                                Generate
+                                            </a>
+
+
+                                            <!-- PRINT -->
+
+                                            <a
+                                                href="{{ url_for('generate_passbook', customer_id=customer[0]) }}"
+                                                class="action-button print-button"
+                                                onclick="setTimeout(function(){ window.print(); }, 700);"
+                                            >
+                                                🖨 Print
+                                            </a>
+
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+            {% else %}
+
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        👥
+                    </div>
+
+                    <h3>
+                        No Customers Found
+                    </h3>
+
+                    <p>
+                        No customer records have been
+                        saved yet.
+                    </p>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+    </div>
+
+
+</body>
+
+</html>

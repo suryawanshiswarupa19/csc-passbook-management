@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Edit Customer</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6fa;
+    color:#172033;
+}
+
+.topbar{
+    height:75px;
+    background:#172033;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 35px;
+}
+
+.topbar h1{
+    font-size:22px;
+}
+
+.back{
+    background:white;
+    color:#172033;
+    text-decoration:none;
+    padding:10px 18px;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.container{
+    max-width:850px;
+    margin:35px auto;
+    padding:0 20px;
+}
+
+.heading{
+    margin-bottom:25px;
+}
+
+.heading h2{
+    font-size:25px;
+    margin-bottom:7px;
+}
+
+.heading p{
+    color:#737d8d;
+    font-size:14px;
+}
+
+.card{
+    background:white;
+    border:1px solid #e2e6ed;
+    border-radius:12px;
+    padding:30px;
+    box-shadow:0 3px 12px rgba(0,0,0,0.04);
+}
+
+.info{
+    background:#f5f7fa;
+    border:1px solid #e5e8ee;
+    border-radius:8px;
+    padding:14px 16px;
+    margin-bottom:25px;
+    font-size:13px;
+    color:#596273;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:22px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.full{
+    grid-column:1/-1;
+}
+
+label{
+    font-size:12px;
+    font-weight:bold;
+    color:#4d5666;
+    margin-bottom:8px;
+}
+
+input,
+textarea{
+    width:100%;
+    padding:12px 13px;
+    border:1px solid #d9dee7;
+    border-radius:7px;
+    font-size:14px;
+    outline:none;
+    color:#172033;
+    background:white;
+}
+
+input:focus,
+textarea:focus{
+    border-color:#172033;
+}
+
+textarea{
+    min-height:110px;
+    resize:vertical;
+}
+
+.error{
+    background:#fff1f1;
+    border:1px solid #f0caca;
+    color:#b42318;
+    padding:12px 14px;
+    border-radius:7px;
+    margin-bottom:20px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.actions{
+    display:flex;
+    gap:10px;
+    margin-top:30px;
+    padding-top:22px;
+    border-top:1px solid #e7eaf0;
+}
+
+.button{
+    display:inline-block;
+    text-decoration:none;
+    border:none;
+    padding:12px 20px;
+    border-radius:7px;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.save{
+    background:#172033;
+    color:white;
+}
+
+.cancel{
+    background:#e9edf3;
+    color:#172033;
+}
+
+@media(max-width:700px){
+
+    .topbar{
+        padding:0 18px;
+    }
+
+    .topbar h1{
+        font-size:18px;
+    }
+
+    .container{
+        margin:25px auto;
+        padding:0 15px;
+    }
+
+    .card{
+        padding:20px;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+        gap:18px;
+    }
+
+    .full{
+        grid-column:auto;
+    }
+
+    .actions{
+        flex-direction:column;
+    }
+
+    .button{
+        text-align:center;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">
+
+    <h1>Edit Customer</h1>
+
+    <a href="{{ url_for('view_customer', customer_id=customer[0]) }}"
+       class="back">
+        ← Customer Details
+    </a>
+
+</div>
+
+
+<div class="container">
+
+    <div class="heading">
+
+        <h2>Edit Customer Information</h2>
+
+        <p>
+            Update the customer's details below.
+        </p>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="info">
+
+            Passbook No:
+            <strong>
+                {{ "%03d"|format(customer[0]) }}
+            </strong>
+
+            &nbsp; | &nbsp;
+
+            Issue Date:
+            <strong>
+                {% if customer[13] %}
+                    {{ customer[13].strftime("%d-%m-%Y") }}
+                {% else %}
+                    -
+                {% endif %}
+            </strong>
+
+        </div>
+
+
+        {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+
+                <div class="form-group">
+
+                    <label for="customer_name">
+                        Customer Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="customer_name"
+                        name="customer_name"
+                        value="{{ customer[2] }}"
+                        oninput="this.value = this.value.toUpperCase()"
+                        style="text-transform:uppercase;"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="account_no">
+                        Account No.
+                    </label>
+
+                    <input
+                        type="text"
+                        id="account_no"
+                        name="account_no"
+                        value="{{ customer[3] }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="bank_customer_id">
+                        Customer ID
+                    </label>
+
+                    <input
+                        type="text"
+                        id="bank_customer_id"
+                        name="bank_customer_id"
+                        value="{{ customer[4] }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="aadhaar_no">
+                        Aadhaar No.
+                    </label>
+
+                    <input
+                        type="text"
+                        id="aadhaar_no"
+                        name="aadhaar_no"
+                        value="{{ customer[5] }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group full">
+
+                    <label for="address">
+                        Address
+                    </label>
+
+                    <textarea
+                        id="address"
+                        name="address"
+                        required
+                    >{{ customer[6] }}</textarea>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="actions">
+
+                <button
+                    type="submit"
+                    class="button save">
+                    💾 Save Changes
+                </button>
+
+                <a
+                    href="{{ url_for('view_customer', customer_id=customer[0]) }}"
+                    class="button cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

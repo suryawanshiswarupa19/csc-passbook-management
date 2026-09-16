@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Generate Passbook</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: #eeeeee;
+        }
+
+        body {
+            font-family: "Arial Narrow",
+                         "Liberation Sans Narrow",
+                         Arial,
+                         sans-serif;
+
+            color: #111111;
+        }
+
+        /* =========================
+           SCREEN CONTROLS
+           ========================= */
+
+        .control-bar {
+            width: 100%;
+            padding: 15px 20px;
+            background: #172033;
+
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .control-button {
+            border: none;
+            border-radius: 7px;
+
+            padding: 11px 22px;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .print-button {
+            background: white;
+            color: #172033;
+        }
+
+        .dashboard-button {
+            background: #dfe4ec;
+            color: #172033;
+        }
+
+        /* =========================
+           PRINT SHEET
+           ========================= */
+
+        .print-sheet {
+            width: 210mm;
+            height: 297mm;
+
+            background: white;
+
+            position: relative;
+
+            margin: 25px auto;
+
+            overflow: hidden;
+        }
+
+        /* =========================
+           COMMON PRINT FONT
+           ========================= */
+
+        .bank-print {
+            font-family: "Arial Narrow",
+                         "Liberation Sans Narrow",
+                         Arial,
+                         sans-serif;
+
+            font-size: 10.5pt;
+
+            font-weight: 400;
+
+            letter-spacing: 0;
+
+            white-space: nowrap;
+        }
+
+        /* =========================
+           PAGE 1
+           ========================= */
+
+        .p1-phone {
+            position: absolute;
+
+            left: 14mm;
+            top: 10mm;
+        }
+
+        .p1-customer-care {
+            position: absolute;
+
+            left: 110mm;
+            top: 10mm;
+        }
+
+        .p1-branch-header {
+            position: absolute;
+
+            right: 14mm;
+            top: 10mm;
+
+            text-align: right;
+        }
+
+        /*
+           Thin separator line.
+           This is kept extremely light so it can be
+           adjusted later after physical test printing.
+        */
+
+        .p1-header-line {
+            position: absolute;
+
+            left: 14mm;
+            right: 14mm;
+
+            top: 18mm;
+
+            border-top: 0.25mm solid #222222;
+        }
+
+        /* LEFT MAIN BLOCK */
+
+        .p1-left-block {
+            position: absolute;
+
+            left: 47mm;
+            top: 26mm;
+
+            width: 85mm;
+        }
+
+        .p1-left-line {
+            height: 5.8mm;
+        }
+
+        /* RIGHT MAIN BLOCK */
+
+        .p1-right-block {
+            position: absolute;
+
+            left: 143mm;
+            top: 28mm;
+
+            width: 50mm;
+        }
+
+        .p1-right-line {
+            height: 15mm;
+        }
+
+        .issue-date {
+            margin-bottom: 1mm;
+        }
+
+        .ifsc {
+            margin-top: 1mm;
+        }
+
+        /* ACCOUNT / CUSTOMER BLOCK */
+
+        .p1-customer-block {
+            position: absolute;
+
+            left: 47mm;
+            top: 52mm;
+
+            width: 120mm;
+        }
+
+        .p1-account-line {
+            height: 7mm;
+        }
+
+        .p1-name {
+            font-size: 11pt;
+        }
+
+        .p1-customer-id {
+            margin-top: 10mm;
+        }
+
+        /* ADDRESS */
+
+        .p1-address-block {
+            position: absolute;
+
+            left: 47mm;
+            top: 77mm;
+
+            width: 105mm;
+
+            line-height: 5.8mm;
+
+            white-space: normal;
+        }
+
+        /* RIGHT LOWER DETAILS */
+
+        .p1-lower-right {
+            position: absolute;
+
+            left: 120mm;
+            top: 96mm;
+
+            width: 70mm;
+
+            text-align: center;
+        }
+
+        .p1-reg {
+            position: absolute;
+
+            left: 88mm;
+            top: 102mm;
+
+            width: 40mm;
+
+            text-align: center;
+        }
+
+        /* =========================
+           PAGE 2
+           ========================= */
+
+        .p2-phone {
+            position: absolute;
+
+            left: 14mm;
+            top: 10mm;
+        }
+
+        .p2-customer-care {
+            position: absolute;
+
+            left: 110mm;
+            top: 10mm;
+        }
+
+        .p2-branch-header {
+            position: absolute;
+
+            right: 14mm;
+            top: 10mm;
+
+            text-align: right;
+        }
+
+        .p2-header-line {
+            position: absolute;
+
+            left: 14mm;
+            right: 14mm;
+
+            top: 18mm;
+
+            border-top: 0.25mm solid #222222;
+        }
+
+        /* CUSTOMER NAME */
+
+        .p2-name {
+            position: absolute;
+
+            left: 37mm;
+            top: 31mm;
+
+            font-size: 11pt;
+        }
+
+        /* ACCOUNT */
+
+        .p2-account {
+            position: absolute;
+
+            left: 40mm;
+            top: 59mm;
+
+            font-size: 10.5pt;
+        }
+
+        .p2-account-type {
+            margin-left: 4mm;
+        }
+
+        /* CUSTOMER ID */
+
+        .p2-customer-id {
+            position: absolute;
+
+            left: 25mm;
+            top: 73mm;
+
+            color: #0055cc;
+        }
+
+        /* WEBSITE */
+
+        .p2-website {
+            position: absolute;
+
+            left: 88mm;
+            top: 73mm;
+
+            color: #0055cc;
+
+            text-decoration: underline;
+        }
+
+        /* LEFT LOWER BLOCK */
+
+        .p2-lower-left {
+            position: absolute;
+
+            left: 25mm;
+            top: 82mm;
+
+            line-height: 5.8mm;
+        }
+
+        /* MISSED CALL */
+
+        .p2-missed-call {
+            position: absolute;
+
+            left: 95mm;
+            top: 86mm;
+
+            white-space: nowrap;
+        }
+
+        /* =========================
+           PRINT SETTINGS
+           ========================= */
+
+        @media print {
+
+            @page {
+                size: A4;
+                margin: 0;
+            }
+
+            html,
+            body {
+                width: 210mm;
+
+                margin: 0;
+                padding: 0;
+
+                background: white;
+            }
+
+            .control-bar {
+                display: none;
+            }
+
+            .print-sheet {
+                width: 210mm;
+                height: 297mm;
+
+                margin: 0;
+
+                box-shadow: none;
+
+                page-break-after: always;
+            }
+
+            .print-sheet:last-child {
+                page-break-after: auto;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================================
+         SCREEN BUTTONS
+         ========================================= -->
+
+    <div class="control-bar">
+
+
+        <button
+            class="control-button print-button"
+            onclick="printPassbook()"
+        >
+
+            🖨 Print Passbook
+
+        </button>
+
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="control-button dashboard-button"
+        >
+
+            Dashboard
+
+        </a>
+
+
+    </div>
+
+
+
+    <!-- =========================================
+         PAGE 1
+         ========================================= -->
+
+    <div class="print-sheet">
+
+
+        <!-- TOP HEADER -->
+
+
+        <div class="bank-print p1-phone">
+
+            Phone No: 02553-220981
+
+        </div>
+
+
+        <div class="bank-print p1-customer-care">
+
+            Customer Care No: 1800222244
+
+        </div>
+
+
+        <div class="bank-print p1-branch-header">
+
+            VAITARNA NAGAR (GHOTI)
+
+        </div>
+
+
+        <div class="p1-header-line"></div>
+
+
+        <!-- LEFT BRANCH INFORMATION -->
+
+
+        <div class="bank-print p1-left-block">
+
+
+            <div class="p1-left-line">
+
+                VAITARNA NAGAR (GHOTI)
+
+            </div>
+
+
+            <div class="p1-left-line">
+
+                SURVEY NO 40/2 OLD AGRA RD
+
+            </div>
+
+
+            <div class="p1-left-line">
+
+                AT AND POST GHOTI TAL IGATPURI VAITARNA NAGAR-4222
+
+            </div>
+
+
+            <div class="p1-left-line">
+
+                02553-220981
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- RIGHT INFORMATION -->
+
+
+        <div class="bank-print p1-right-block">
+
+
+            <div class="issue-date">
+
+                ISSUE DATE:- {{ customer[13].strftime("%d-%m-%Y") }}
+
+            </div>
+
+
+            <div class="p1-right-line"></div>
+
+
+            <div>
+
+                MAHARASHTRA
+
+            </div>
+
+
+            <div class="ifsc">
+
+                IFSC CODE: UBIN0544973
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- CUSTOMER / ACCOUNT -->
+
+
+        <div class="bank-print p1-customer-block">
+
+
+            <div class="p1-account-line">
+
+                {{ customer[3] }}
+
+            </div>
+
+
+            <div class="p1-account-line">
+
+                (BASIC SAVING BK DEP A/C)
+
+            </div>
+
+
+            <div class="p1-account-line p1-name">
+
+                {{ customer[2] }}
+
+            </div>
+
+
+            <div class="p1-customer-id">
+
+                CUSTOMER ID : {{ customer[4] }}
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ADDRESS -->
+
+
+        <div class="bank-print p1-address-block">
+
+            {{ customer[6] }}
+
+        </div>
+
+
+
+        <!-- RIGHT LOWER -->
+
+
+        <div class="bank-print p1-lower-right">
+
+
+            <div>
+
+                PIN: 422402 MAHARASHTRA
+
+            </div>
+
+
+            <div>
+
+                BRANCH PHONE NO :-
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- REGISTRATION -->
+
+
+        <div class="bank-print p1-reg">
+
+            Reg Y/N :
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================================
+         PAGE 2
+         ========================================= -->
+
+    <div class="print-sheet">
+
+
+        <!-- TOP HEADER -->
+
+
+        <div class="bank-print p2-phone">
+
+            Phone No: 02553-220981
+
+        </div>
+
+
+        <div class="bank-print p2-customer-care">
+
+            Customer Care No: 1800222244
+
+        </div>
+
+
+        <div class="bank-print p2-branch-header">
+
+            VAITARNA NAGAR (GHOTI)
+
+        </div>
+
+
+        <div class="p2-header-line"></div>
+
+
+
+        <!-- CUSTOMER NAME -->
+
+
+        <div class="bank-print p2-name">
+
+            {{ customer[2] }}
+
+        </div>
+
+
+
+        <!-- ACCOUNT -->
+
+
+        <div class="bank-print p2-account">
+
+
+            {{ customer[3] }}
+
+
+            <span class="p2-account-type">
+
+                (BASIC SAVING BK DEP A/C)
+
+            </span>
+
+
+        </div>
+
+
+
+        <!-- CUSTOMER ID -->
+
+
+        <div class="bank-print p2-customer-id">
+
+            Cust Id:{{ customer[4] }}
+
+        </div>
+
+
+
+        <!-- WEBSITE -->
+
+
+        <div class="bank-print p2-website">
+
+            www.unionbankofindia.co.in/
+
+        </div>
+
+
+
+        <!-- LOWER LEFT -->
+
+
+        <div class="bank-print p2-lower-left">
+
+
+            <div>
+
+                VILLAGE :
+
+            </div>
+
+
+            <div>
+
+                AADHAR NO:-{{ customer[5] }}
+
+            </div>
+
+
+            <div>
+
+                MICR Code :
+
+            </div>
+
+
+            <div>
+
+                IFSC Code : UBIN0544973
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- MISSED CALL -->
+
+
+        <div class="bank-print p2-missed-call">
+
+            Missed Call Balance mob No:
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- =========================================
+         PRINT HISTORY CONNECTION
+         ========================================= -->
+
+    <script>
+
+        let printRecorded = false;
+
+
+        async function printPassbook() {
+
+            if (!printRecorded) {
+
+                try {
+
+                    const response = await fetch(
+                        "{{ url_for('record_print', customer_id=customer[0]) }}",
+                        {
+                            method: "POST"
+                        }
+                    );
+
+
+                    const result = await response.json();
+
+
+                    if (!result.success) {
+
+                        alert(
+                            result.message ||
+                            "Unable to record print."
+                        );
+
+                        return;
+                    }
+
+
+                    printRecorded = true;
+
+
+                } catch (error) {
+
+                    alert(
+                        "Unable to connect to the server. Print was not started."
+                    );
+
+                    return;
+                }
+
+            }
+
+
+            window.print();
+
+        }
+
+    </script>
+
+
+</body>
+
+</html>

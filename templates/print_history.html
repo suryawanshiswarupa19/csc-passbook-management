@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Print History</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .topbar {
+            height: 75px;
+            background: #172033;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 35px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+        }
+
+        .back {
+            background: white;
+            color: #172033;
+
+            text-decoration: none;
+
+            padding: 10px 18px;
+
+            border-radius: 7px;
+
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+
+            margin: 35px auto;
+
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h2 {
+            font-size: 25px;
+
+            margin-bottom: 7px;
+        }
+
+        .heading p {
+            color: #737d8d;
+
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+
+            border: 1px solid #e2e6ed;
+
+            border-radius: 12px;
+
+            padding: 25px;
+
+            box-shadow:
+                0 3px 12px rgba(0,0,0,0.04);
+
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 750px;
+        }
+
+        th {
+            background: #f1f3f7;
+
+            color: #4d5666;
+
+            font-size: 12px;
+
+            text-transform: uppercase;
+
+            text-align: left;
+
+            padding: 14px 12px;
+
+            border-bottom: 1px solid #dfe3e9;
+        }
+
+        td {
+            padding: 15px 12px;
+
+            font-size: 13px;
+
+            border-bottom: 1px solid #edf0f4;
+
+            color: #263044;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .passbook {
+            font-weight: bold;
+        }
+
+        .customer-name {
+            font-weight: 600;
+
+            text-transform: uppercase;
+        }
+
+        .date {
+            white-space: nowrap;
+        }
+
+        .empty {
+            text-align: center;
+
+            padding: 45px 20px;
+
+            color: #737d8d;
+
+            font-size: 14px;
+        }
+
+        .print-type {
+            display: inline-block;
+
+            background: #e7f3ed;
+
+            color: #17633c;
+
+            padding: 6px 10px;
+
+            border-radius: 15px;
+
+            font-size: 11px;
+
+            font-weight: bold;
+        }
+
+        @media(max-width:700px) {
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .topbar h1 {
+                font-size: 18px;
+            }
+
+            .container {
+                margin: 25px auto;
+
+                padding: 0 15px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="topbar">
+
+        <h1>
+            Print History
+        </h1>
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="back"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+
+    <div class="container">
+
+
+        <div class="heading">
+
+            <h2>
+                Passbook Print History
+            </h2>
+
+            <p>
+                View all passbooks that have been printed.
+            </p>
+
+        </div>
+
+
+
+        <div class="card">
+
+
+            {% if history %}
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Sr. No.
+                        </th>
+
+                        <th>
+                            Passbook No.
+                        </th>
+
+                        <th>
+                            Customer Name
+                        </th>
+
+                        <th>
+                            Account No.
+                        </th>
+
+                        <th>
+                            Customer ID
+                        </th>
+
+                        <th>
+                            Print Date & Time
+                        </th>
+
+                        <th>
+                            Type
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for record in history %}
+
+                    <tr>
+
+                        <td>
+                            {{ loop.index }}
+                        </td>
+
+                        <td class="passbook">
+
+                            {{ record[1] }}
+
+                        </td>
+
+                        <td class="customer-name">
+
+                            {{ record[2] }}
+
+                        </td>
+
+                        <td>
+
+                            {{ record[3] }}
+
+                        </td>
+
+                        <td>
+
+                            {{ record[4] }}
+
+                        </td>
+
+                        <td class="date">
+
+                            {% if record[5] %}
+
+                                {{ record[5].strftime("%d-%m-%Y %I:%M %p") }}
+
+                            {% else %}
+
+                                -
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="print-type">
+
+                                {{ record[6] }}
+
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+
+            {% else %}
+
+            <div class="empty">
+
+                No print history available yet.
+
+            </div>
+
+            {% endif %}
+
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

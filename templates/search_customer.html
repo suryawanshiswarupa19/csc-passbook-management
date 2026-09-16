@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Search Customer</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .topbar {
+            height: 75px;
+            background: #172033;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+        }
+
+        .back-button {
+            background: #ffffff;
+            color: #172033;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .container {
+            padding: 35px;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e3e7ee;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .search-card h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .search-card p {
+            color: #737d8d;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 13px 15px;
+            border: 1px solid #ccd2dc;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #172033;
+        }
+
+        .search-button {
+            border: none;
+            background: #172033;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .search-button:hover {
+            background: #26334d;
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e3e7ee;
+            overflow: hidden;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .results-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e5e8ee;
+        }
+
+        .results-header h2 {
+            font-size: 18px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f7f8fb;
+            text-align: left;
+            padding: 14px 15px;
+            font-size: 12px;
+            color: #626d7e;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-top: 1px solid #edf0f4;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: #fafbfc;
+        }
+
+        .passbook {
+            font-weight: bold;
+            color: #172033;
+        }
+
+        .name {
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .action {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .view {
+            background: #e9eef7;
+            color: #172033;
+        }
+
+        .generate {
+            background: #172033;
+            color: white;
+        }
+
+        .empty {
+            padding: 45px 20px;
+            text-align: center;
+            color: #7b8493;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 700px) {
+
+            .topbar {
+                padding: 0 18px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ================= TOPBAR ================= -->
+
+    <div class="topbar">
+
+        <h1>
+            Search Customer
+        </h1>
+
+        <a
+            href="{{ url_for('dashboard') }}"
+            class="back-button"
+        >
+            ← Dashboard
+        </a>
+
+    </div>
+
+
+
+    <!-- ================= CONTENT ================= -->
+
+    <div class="container">
+
+
+        <!-- SEARCH BOX -->
+
+        <div class="search-card">
+
+            <h2>
+                Find Customer
+            </h2>
+
+            <p>
+                Search using Account No., Customer ID
+                or Customer Name.
+            </p>
+
+
+            <form
+                method="GET"
+                action="{{ url_for('search_customer') }}"
+                class="search-form"
+            >
+
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    class="search-input"
+                    placeholder="Enter Account No., Customer ID or Customer Name..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="submit"
+                    class="search-button"
+                >
+                    🔍 Search
+                </button>
+
+            </form>
+
+        </div>
+
+
+
+        <!-- ================= RESULTS ================= -->
+
+        <div class="results-card">
+
+
+            <div class="results-header">
+
+                <h2>
+                    Search Results
+
+                    {% if search %}
+                        — {{ customers|length }} found
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+
+
+            {% if customers %}
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Passbook No.
+                                </th>
+
+                                <th>
+                                    Customer Name
+                                </th>
+
+                                <th>
+                                    Account No.
+                                </th>
+
+                                <th>
+                                    Customer ID
+                                </th>
+
+                                <th>
+                                    Issue Date
+                                </th>
+
+                                <th>
+                                    Actions
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for customer in customers %}
+
+                                <tr>
+
+                                    <td class="passbook">
+                                        {{ customer[1] }}
+                                    </td>
+
+                                    <td class="name">
+                                        {{ customer[2] }}
+                                    </td>
+
+                                    <td>
+                                        {{ customer[3] }}
+                                    </td>
+
+                                    <td>
+                                        {{ customer[4] }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if customer[7] %}
+
+                                            {{ customer[7].strftime("%d-%m-%Y") }}
+
+                                        {% else %}
+
+                                            -
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        <a
+                                            href="{{ url_for('view_customer', customer_id=customer[0]) }}"
+                                            class="action view"
+                                        >
+                                            View
+                                        </a>
+
+                                        <a
+                                            href="{{ url_for('generate_passbook', customer_id=customer[0]) }}"
+                                            class="action generate"
+                                        >
+                                            🖨 Generate
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+            {% elif search %}
+
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        🔎
+                    </div>
+
+                    <h3>
+                        No Customer Found
+                    </h3>
+
+                    <p>
+                        No customer matches
+                        "{{ search }}".
+                    </p>
+
+                </div>
+
+
+            {% else %}
+
+
+                <div class="empty">
+
+                    <div class="empty-icon">
+                        👤
+                    </div>
+
+                    <h3>
+                        Search for a Customer
+                    </h3>
+
+                    <p>
+                        Enter an Account No., Customer ID
+                        or Customer Name above.
+                    </p>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+    </div>
+
+
+</body>
+
+</html>

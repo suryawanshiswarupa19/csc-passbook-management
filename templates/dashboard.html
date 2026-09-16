@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CSC Passbook Dashboard</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6fa;
+            color: #172033;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            width: 250px;
+            background: #172033;
+            color: white;
+            min-height: 100vh;
+            padding: 25px 15px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 21px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+
+        .logo span {
+            display: block;
+            font-size: 35px;
+            margin-bottom: 8px;
+        }
+
+        .menu-title {
+            font-size: 11px;
+            color: #9da7ba;
+            margin: 20px 10px 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #dce2ed;
+            text-decoration: none;
+            padding: 13px 14px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .menu a:hover {
+            background: #26334d;
+            color: white;
+        }
+
+        .menu a.active {
+            background: #30415f;
+            color: white;
+        }
+
+        .logout {
+            position: absolute;
+            left: 15px;
+            right: 15px;
+            bottom: 20px;
+        }
+
+        .logout a {
+            color: #ffb4b4;
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            min-height: 100vh;
+        }
+
+        /* ================= TOPBAR ================= */
+
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid #e4e7ed;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 35px;
+        }
+
+        .topbar h1 {
+            font-size: 22px;
+        }
+
+        .user-box {
+            font-size: 14px;
+            color: #596579;
+        }
+
+        .user-box strong {
+            color: #172033;
+        }
+
+        /* ================= CONTENT ================= */
+
+        .content {
+            padding: 35px;
+        }
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #6b7484;
+            font-size: 14px;
+        }
+
+        /* ================= STAT CARDS ================= */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid #e6e9ef;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .stat-title {
+            color: #697386;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #172033;
+        }
+
+        .stat-info {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #8992a1;
+        }
+
+        /* ================= QUICK ACTIONS ================= */
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .action-card {
+            background: white;
+            border: 1px solid #e5e8ee;
+            border-radius: 12px;
+            padding: 22px;
+            text-decoration: none;
+            color: #172033;
+            transition: 0.2s;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.07);
+        }
+
+        .action-icon {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .action-card h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .action-card p {
+            font-size: 12px;
+            color: #747d8d;
+            line-height: 1.5;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                width: calc(100% - 210px);
+            }
+
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 650px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="layout">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <span>🏦</span>
+
+            CSC Passbook<br>
+            Management
+
+        </div>
+
+
+        <div class="menu-title">
+            Main Menu
+        </div>
+
+
+        <nav class="menu">
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="active"
+            >
+                <span>▣</span>
+                Dashboard
+            </a>
+
+
+            <a
+                href="{{ url_for('search_customer') }}"
+            >
+                <span>⌕</span>
+                Search Customer
+            </a>
+
+
+            <a
+                href="{{ url_for('customers') }}"
+            >
+                <span>👥</span>
+                Customers
+            </a>
+
+
+            <a
+                href="{{ url_for('new_passbook') }}"
+            >
+                <span>＋</span>
+                New Passbook
+            </a>
+
+
+            <div class="menu-title">
+                Printing
+            </div>
+
+
+            <a
+                href="{{ url_for('print_history') }}"
+            >
+                <span>▤</span>
+                Print History
+            </a>
+
+        </nav>
+
+
+        <div class="logout">
+
+            <a
+                href="{{ url_for('logout') }}"
+            >
+                <span>⇥</span>
+                Logout
+            </a>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <h1>
+                Dashboard
+            </h1>
+
+            <div class="user-box">
+
+                Welcome,
+                <strong>
+                    {{ username }}
+                </strong>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- CONTENT -->
+
+        <section class="content">
+
+
+            <!-- WELCOME -->
+
+            <div class="welcome">
+
+                <h2>
+                    Welcome to CSC Passbook Management
+                </h2>
+
+                <p>
+                    Manage customers, generate passbooks
+                    and maintain printing records.
+                </p>
+
+            </div>
+
+
+
+            <!-- ================= STATISTICS ================= -->
+
+            <div class="stats">
+
+
+                <!-- TOTAL CUSTOMERS -->
+
+                <div class="stat-card">
+
+                    <div class="stat-title">
+                        Total Customers
+                    </div>
+
+                    <div class="stat-number">
+                        {{ total_customers }}
+                    </div>
+
+                    <div class="stat-info">
+                        Customers saved in database
+                    </div>
+
+                </div>
+
+
+
+                <!-- TOTAL PRINTS -->
+
+                <div class="stat-card">
+
+                    <div class="stat-title">
+                        Total Passbook Prints
+                    </div>
+
+                    <div class="stat-number">
+                        {{ total_prints }}
+                    </div>
+
+                    <div class="stat-info">
+                        Total printing records
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- ================= QUICK ACTIONS ================= -->
+
+            <h2 class="section-title">
+                Quick Actions
+            </h2>
+
+
+            <div class="actions">
+
+
+                <!-- NEW PASSBOOK -->
+
+                <a
+                    href="{{ url_for('new_passbook') }}"
+                    class="action-card"
+                >
+
+                    <div class="action-icon">
+                        📘
+                    </div>
+
+                    <h3>
+                        New Passbook
+                    </h3>
+
+                    <p>
+                        Add customer details and create
+                        a new passbook record.
+                    </p>
+
+                </a>
+
+
+
+                <!-- SEARCH -->
+
+                <a
+                    href="{{ url_for('search_customer') }}"
+                    class="action-card"
+                >
+
+                    <div class="action-icon">
+                        🔍
+                    </div>
+
+                    <h3>
+                        Search Customer
+                    </h3>
+
+                    <p>
+                        Search customers by account number,
+                        customer ID or name.
+                    </p>
+
+                </a>
+
+
+
+                <!-- CUSTOMERS -->
+
+                <a
+                    href="{{ url_for('customers') }}"
+                    class="action-card"
+                >
+
+                    <div class="action-icon">
+                        👥
+                    </div>
+
+                    <h3>
+                        Customers
+                    </h3>
+
+                    <p>
+                        View all saved customer records
+                        from the database.
+                    </p>
+
+                </a>
+
+
+
+                <!-- PRINT HISTORY -->
+
+                <a
+                    href="{{ url_for('print_history') }}"
+                    class="action-card"
+                >
+
+                    <div class="action-icon">
+                        🖨
+                    </div>
+
+                    <h3>
+                        Print History
+                    </h3>
+
+                    <p>
+                        View all generated passbook
+                        printing records.
+                    </p>
+
+                </a>
+
+
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+</div>
+
+
+</body>
+
+</html>

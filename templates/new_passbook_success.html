@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Saved</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f4f6fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .success-card {
+            width: 520px;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: #e8f7ee;
+            color: #1f9d55;
+            font-size: 42px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            color: #172033;
+            margin-bottom: 10px;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 28px;
+        }
+
+        .details {
+            background: #f8f9fc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: left;
+            margin-bottom: 28px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 11px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .value {
+            color: #172033;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #172033;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f172a;
+        }
+
+        .btn-secondary {
+            background: #e9edf5;
+            color: #172033;
+        }
+
+        .btn-secondary:hover {
+            background: #dce2ed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="success-card">
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h1>
+            Customer Saved Successfully
+        </h1>
+
+        <p class="subtitle">
+            Customer details have been saved successfully.
+        </p>
+
+        <div class="details">
+
+            <div class="row">
+                <span class="label">
+                    Passbook No.
+                </span>
+
+                <span class="value">
+                    {{ customer[0] }}
+                </span>
+            </div>
+
+            <div class="row">
+                <span class="label">
+                    Customer Name
+                </span>
+
+                <span class="value">
+                    {{ customer[1] }}
+                </span>
+            </div>
+
+            <div class="row">
+                <span class="label">
+                    Account No.
+                </span>
+
+                <span class="value">
+                    {{ customer[2] }}
+                </span>
+            </div>
+
+            <div class="row">
+                <span class="label">
+                    Customer ID
+                </span>
+
+                <span class="value">
+                    {{ customer[3] }}
+                </span>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+
+            <a
+                href="{{ url_for('generate_passbook', customer_id=customer_id) }}"
+                class="btn btn-primary"
+            >
+                🖨 Generate Passbook
+            </a>
+
+            <a
+                href="{{ url_for('new_passbook') }}"
+                class="btn btn-secondary"
+            >
+                ＋ New Passbook
+            </a>
+
+            <a
+                href="{{ url_for('dashboard') }}"
+                class="btn btn-secondary"
+            >
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
