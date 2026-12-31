@@ -71,17 +71,13 @@
 
         /* COMMON PRINT FONT */
 
-        .bank-print {
-            font-family: "F25 Bank Printer",
-                         "Courier New",
-                         "Liberation Mono",
-                         monospace;
-            font-size: 10.5pt;
-            font-weight: 400;
-            letter-spacing: 0;
-            white-space: nowrap;
-        }
-
+       .bank-print {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10.5pt;
+    font-weight: 400;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
         /* PAGE 1 */
 
         .p1-phone {
@@ -272,6 +268,10 @@
                 box-shadow: none;
                 page-break-after: always;
             }
+
+            .print-sheet > .bank-print {
+    transform: translateX(3mm);
+}
 
             .print-sheet:last-child {
                 page-break-after: auto;
