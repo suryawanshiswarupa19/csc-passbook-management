@@ -1,3 +1,4 @@
+
 import os
 from datetime import date
 
@@ -28,6 +29,7 @@ def get_db_connection():
         user="postgres",
         password=os.getenv("DB_PASSWORD")
     )
+
 
 # =========================================================
 # LOGIN
@@ -60,7 +62,6 @@ def login():
         conn.close()
 
         if user:
-
             session["user_id"] = user[0]
             session["username"] = user[1]
             session["role"] = user[2]
@@ -88,22 +89,10 @@ def dashboard():
     conn = get_db_connection()
     cur = conn.cursor()
 
-    cur.execute(
-        """
-        SELECT COUNT(*)
-        FROM customers
-        """
-    )
-
+    cur.execute("SELECT COUNT(*) FROM customers")
     total_customers = cur.fetchone()[0]
 
-    cur.execute(
-        """
-        SELECT COUNT(*)
-        FROM print_history
-        """
-    )
-
+    cur.execute("SELECT COUNT(*) FROM print_history")
     total_prints = cur.fetchone()[0]
 
     cur.close()
@@ -135,35 +124,31 @@ def new_passbook():
     if request.method == "POST":
 
         customer_name = request.form.get(
-            "customer_name",
-            ""
+            "customer_name", ""
         ).strip().upper()
 
         account_no = request.form.get(
-            "account_no",
-            ""
+            "account_no", ""
         ).strip()
 
         bank_customer_id = request.form.get(
-            "bank_customer_id",
-            ""
+            "bank_customer_id", ""
         ).strip()
 
         aadhaar_no = request.form.get(
-            "aadhaar_no",
-            ""
+            "aadhaar_no", ""
         ).strip()
 
         address = request.form.get(
-            "address",
-            ""
+            "address", ""
         ).strip()
 
-      if (
-    not customer_name
-    or not account_no
-    or not address
-):
+        # Only these three fields are compulsory
+        if (
+            not customer_name
+            or not account_no
+            or not address
+        ):
 
             cur.close()
             conn.close()
@@ -172,7 +157,7 @@ def new_passbook():
                 "new_passbook.html",
                 passbook_no="",
                 current_date=today.strftime("%d-%m-%Y"),
-                error="Please fill all customer details."
+                error="Please fill all required details."
             )
 
         try:
@@ -189,7 +174,6 @@ def new_passbook():
             )
 
             customer_id = cur.fetchone()[0]
-
             passbook_no = f"{customer_id:03d}"
 
             cur.execute(
@@ -220,8 +204,8 @@ def new_passbook():
                     passbook_no,
                     customer_name,
                     account_no,
-                    bank_customer_id,
-                    aadhaar_no,
+                    bank_customer_id or None,
+                    aadhaar_no or None,
                     address,
                     "",
                     today,
@@ -248,7 +232,6 @@ def new_passbook():
         except errors.UniqueViolation:
 
             conn.rollback()
-
             cur.close()
             conn.close()
 
@@ -262,7 +245,6 @@ def new_passbook():
         except Exception:
 
             conn.rollback()
-
             cur.close()
             conn.close()
 
@@ -281,7 +263,6 @@ def new_passbook():
     )
 
     next_customer_id = cur.fetchone()[0]
-
     next_passbook_no = f"{next_customer_id:03d}"
 
     cur.close()
@@ -405,9 +386,7 @@ def record_print(customer_id):
 
         cur.execute(
             """
-            SELECT
-                customer_id,
-                passbook_no
+            SELECT customer_id, passbook_no
             FROM customers
             WHERE customer_id = %s
             """,
@@ -417,7 +396,6 @@ def record_print(customer_id):
         customer = cur.fetchone()
 
         if not customer:
-
             cur.close()
             conn.close()
 
@@ -433,11 +411,7 @@ def record_print(customer_id):
                 passbook_no,
                 print_type
             )
-            VALUES (
-                %s,
-                %s,
-                %s
-            )
+            VALUES (%s, %s, %s)
             """,
             (
                 customer[0],
@@ -451,14 +425,11 @@ def record_print(customer_id):
         cur.close()
         conn.close()
 
-        return jsonify({
-            "success": True
-        })
+        return jsonify({"success": True})
 
     except Exception:
 
         conn.rollback()
-
         cur.close()
         conn.close()
 
@@ -478,11 +449,7 @@ def search_customer():
     if "user_id" not in session:
         return redirect(url_for("login"))
 
-    search = request.values.get(
-        "search",
-        ""
-    ).strip()
-
+    search = request.values.get("search", "").strip()
     customers = []
 
     if search:
@@ -618,7 +585,7 @@ def view_customer(customer_id):
 
 
 # =========================================================
-# EDIT CUSTOMER - GET
+# EDIT CUSTOMER
 # =========================================================
 
 @app.route("/edit-customer/<int:customer_id>", methods=["GET", "POST"])
@@ -633,35 +600,28 @@ def edit_customer(customer_id):
     if request.method == "POST":
 
         customer_name = request.form.get(
-            "customer_name",
-            ""
+            "customer_name", ""
         ).strip().upper()
 
         account_no = request.form.get(
-            "account_no",
-            ""
+            "account_no", ""
         ).strip()
 
         bank_customer_id = request.form.get(
-            "bank_customer_id",
-            ""
+            "bank_customer_id", ""
         ).strip()
 
         aadhaar_no = request.form.get(
-            "aadhaar_no",
-            ""
+            "aadhaar_no", ""
         ).strip()
 
         address = request.form.get(
-            "address",
-            ""
+            "address", ""
         ).strip()
 
         if (
             not customer_name
             or not account_no
-            or not bank_customer_id
-            or not aadhaar_no
             or not address
         ):
 
@@ -696,7 +656,7 @@ def edit_customer(customer_id):
             return render_template(
                 "edit_customer.html",
                 customer=customer,
-                error="Please fill all customer details."
+                error="Please fill all required details."
             )
 
         try:
@@ -716,8 +676,8 @@ def edit_customer(customer_id):
                 (
                     customer_name,
                     account_no,
-                    bank_customer_id,
-                    aadhaar_no,
+                    bank_customer_id or None,
+                    aadhaar_no or None,
                     address,
                     customer_id
                 )
