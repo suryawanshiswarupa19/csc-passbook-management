@@ -159,13 +159,11 @@ def new_passbook():
             ""
         ).strip()
 
-        if (
-            not customer_name
-            or not account_no
-            or not bank_customer_id
-            or not aadhaar_no
-            or not address
-        ):
+      if (
+    not customer_name
+    or not account_no
+    or not address
+):
 
             cur.close()
             conn.close()
